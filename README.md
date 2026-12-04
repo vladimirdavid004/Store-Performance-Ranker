@@ -10,9 +10,11 @@ I built this tool as a District Manager overseeing 12 wireless retail stores acr
 
 🔗 **[Live Dashboard]
 
-([https://vladimirdavid004.github.io/store-performance-ranker.xlsx/](https://github.com/vladimirdavid004/Excel-HTML-National-Vs-District-Store-Ranker/blob/main/store-performance-ranker/Store_Performance_Ranker.xlsx)** *(GitHub Pages)*
+([https://vladimirdavid004.github.io/store-performance-ranker.xlsx/](https://github.com/vladimirdavid004/Excel-HTML-National-Vs-District-Store-Ranker/blob/main/store-performance-ranker/Store_Performance_Ranker.xlsx)** 
 
-![Dashboard Screenshot] <img width="354" height="593" alt="Screenshot 2026-12-04 at 6 03 47 PM" src="https://github.com/user-attachments/assets/c4e3488a-7089-4473-b199-56ac868a6e51" />
+![Dashboard Screenshot]
+
+<img width="354" height="593" alt="Screenshot 2026-12-04 at 6 03 47 PM" src="https://github.com/user-attachments/assets/c4e3488a-7089-4473-b199-56ac868a6e51" />
 ot.png)
 
 ---
