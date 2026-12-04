@@ -23,7 +23,8 @@ A dropdown menu at the top switches between this overview, a "Focus Areas" view 
 ---
 
 ### 2. National Scorecard — Excel Model
-![National Scorecard Excel](02_national_scorecard_excel.png)
+![National Scorecard Excel]([02_national_scorecard_excel.png](https://github.com/vladimirdavid004/Store-Performance-Ranker/issues/2
+))
 
 This is the core data sheet of the Excel ranking model. Each store is scored on 9 weighted KPIs, and each KPI has five columns: **Weight, Rank, Result, Actual and MTD Target**.
 
@@ -34,7 +35,8 @@ This is the core data sheet of the Excel ranking model. Each store is scored on 
 ---
 
 ### 3. RSM Performance Scorecard
-![RSM Performance Scorecard](03_rsm_performance_scorecard.png)
+![RSM Performance Scorecard]([03_rsm_performance_scorecard.png](https://github.com/vladimirdavid004/Store-Performance-Ranker/issues/3
+))
 
 This sheet rates each store manager (RSM) on four metrics, each weighted 25%: **GP % to Goal, Gross Acts % to Goal, CSAT and 95-Day Retention**.
 
@@ -46,6 +48,7 @@ This sheet rates each store manager (RSM) on four metrics, each weighted 25%: **
 ---
 
 ### 4. Clean Dataset Export
-![Dataset Export](04_dataset_export.png)
+![Dataset Export]([04_dataset_export.png](https://github.com/vladimirdavid004/Store-Performance-Ranker/issues/4
+))
 
 This is the unformatted version of the national scorecard data: the same numbers as the formatted Excel model, with no styling. It's the format used for the CSV in the `data/` folder, which is ready to load into Python, SQL or Power BI for further analysis.
