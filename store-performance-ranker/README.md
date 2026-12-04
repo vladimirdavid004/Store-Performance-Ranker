@@ -1,5 +1,3 @@
-# Excel-Sheet-National-Vs-District-Store-Ranker-Excel-Sheet
-
 # 📊 Store Performance Ranker
 
 **A KPI scorecard and ranking system for a 12-store retail district in the telecom industry.**
