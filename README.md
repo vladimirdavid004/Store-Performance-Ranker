@@ -8,9 +8,10 @@ I built this tool as a District Manager overseeing 12 wireless retail stores acr
 
 > 🔒 **All data has been anonymized.** Employee names, store names, addresses, store IDs, dealer codes and dollar figures have been replaced with placeholder values. The structure, metrics and logic reflect the real tool.
 
-🔗 **[Live Dashboard](https://vladimirdavid004.github.io/store-performance-ranker/)** *(GitHub Pages)*
+🔗 **[Live Dashboard](https://vladimirdavid004.github.io/store-performance-ranker.xlsx/)** *(GitHub Pages)*
 
-![Dashboard Screenshot](images/dashboard_screenshot.png)
+![Dashboard Screenshot] <img width="354" height="593" alt="Screenshot 2026-12-04 at 6 03 47 PM" src="https://github.com/user-attachments/assets/c4e3488a-7089-4473-b199-56ac868a6e51" />
+ot.png)
 
 ---
 
