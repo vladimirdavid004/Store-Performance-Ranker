@@ -4,7 +4,7 @@
 
 **A KPI scorecard and ranking system for a 12-store retail district in the telecom industry.**
 
-I built this tool as a District Manager overseeing 12 wireless retail stores across four Northeast states (MA, NH, CT, RI). It replaced a manual, spreadsheet-by-spreadsheet review process. It brings national and dealer-level performance data into one view, ranks every store, flags compliance risks down to the individual rep, and calculates incentive payouts automatically.
+I built this tool as a District Manager overseeing 12 wireless retail stores across four Northeast states (MA, NH, CT, RI) Vs 5,000 stores nationally. It replaced a manual, spreadsheet-by-spreadsheet review process. It brings national and dealer-level performance data into one view, ranks every store, flags compliance risks down to the individual rep, and calculates incentive payouts automatically.
 
 > 🔒 **All data has been anonymized.** Employee names, store names, addresses, store IDs, dealer codes and dollar figures have been replaced with placeholder values. The structure, metrics and logic reflect the real tool.
 
@@ -91,15 +91,5 @@ store-performance-ranker/
 
 I'm moving from 7+ years in telecom retail leadership into data analytics. This project came directly from a real problem I solved on the job, turning messy multi-source reporting into a clear, actionable view.
 
-📫 Connect with me on [LinkedIn](#) · [GitHub](https://github.com/vladimirdavid004)
-
-*This is not real company names or data 
-
-Excel Version
-
-<img width="873" height="286" alt="Screenshot 2026-12-04 at 2 38 03 PM" src="https://github.com/user-attachments/assets/3f1b9320-9a68-40a7-ad9a-465a1f9f9451" />
-
-HTML Version 
-
-<img width="569" height="833" alt="Screenshot 2026-12-04 at 2 37 37 PM" src="https://github.com/user-attachments/assets/6eee5a3b-0950-4e0d-bfb0-39f303591c76" />
+📫 Connect with me on [LinkedIn](https://www.linkedin.com/in/vladimir-david/) · [GitHub](https://github.com/vladimirdavid004)
 
