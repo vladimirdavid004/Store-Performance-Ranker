@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Scorecards</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+  h1 { font-size: 18px; color: #333; margin-bottom: 14px; }
+
+  .tab-radio { display: none; }
+
+  .store-dropdown { max-width: 680px; margin-bottom: 14px; }
+  .drop-summary {
+    list-style: none; cursor: pointer; padding: 10px 14px;
+    border: 1px solid #ccc; border-radius: 6px; background: #fff;
+    font-size: 13px; color: #333; display: flex; align-items: center; gap: 8px;
+  }
+  .drop-summary::-webkit-details-marker { display: none; }
+  .drop-summary::marker { content: ''; }
+  .drop-summary::after { content: '\25BE'; color: #2B5797; margin-left: auto; font-size: 12px; }
+  .store-dropdown[open] .drop-summary::after { content: '\25B4'; }
+  .drop-summary-label { font-weight: bold; color: #888; font-size: 11px; text-transform: uppercase; }
+  .drop-current-wrap { font-weight: bold; }
+  .drop-current { display: none; }
+
+  .tab-bar {
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px;
+    margin-top: 6px; padding: 6px; border: 1px solid #ddd; border-radius: 6px;
+    background: #fff; max-height: 320px; overflow-y: auto;
+  }
+  .tab-label {
+    padding: 8px 10px; font-size: 12px; border: 1px solid #ccc;
+    border-radius: 4px; background: #fff; color: #555; cursor: pointer;
+    width: 100%; text-align: left;
+  }
+  .tab-label:hover { background: #f0f0f0; }
+
+  .sc-card { display: none; max-width: 680px; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; background: #fff; }
+
+  .sc-banner {
+    background: #2B5797; color: #fff; font-weight: bold;
+    font-size: 14px; text-align: center; padding: 11px 16px;
+  }
+  .sc-info {
+    display: flex; flex-wrap: wrap; gap: 4px 16px;
+    padding: 8px 16px; font-size: 10.5px; color: #666; background: #FAFAFA;
+    border-bottom: 1px solid #eee;
+  }
+  .sc-info b { color: #333; }
+
+  .sc-ranks { display: flex; border-bottom: 1px solid #eee; }
+  .sc-natrank {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 16px; font-weight: bold; font-size: 12px; gap: 2px;
+  }
+  .sc-natrank span:first-child { font-size: 10px; font-weight: normal; opacity: .85; text-transform: uppercase; letter-spacing: .3px; }
+  .sc-natrank span:last-child { font-size: 16px; }
+
+  .sc-section-title {
+    padding: 8px 16px 4px; font-size: 11px; font-weight: bold;
+    color: #2B5797; text-transform: uppercase; letter-spacing: .4px;
+  }
+
+  .sc-header {
+    display: grid; grid-template-columns: 1fr 70px 80px 90px;
+    padding: 6px 16px; background: #2B5797; color: #fff;
+    font-weight: bold; font-size: 11px;
+  }
+  .sc-header span:not(:first-child) { text-align: center; }
+  .sc-row {
+    display: grid; grid-template-columns: 1fr 70px 80px 90px;
+    padding: 5px 16px; align-items: center; border-top: 1px solid #eee;
+  }
+  .sc-label { font-size: 11px; color: #333; padding: 3px 0; }
+  .sc-sub { display: block; font-size: 9px; color: #999; font-weight: normal; margin-top: 1px; }
+  .sc-wt { text-align: center; font-size: 11px; color: #888; }
+  .sc-rank, .sc-result {
+    text-align: center; padding: 3px 6px; border-radius: 3px;
+    font-size: 11px; font-weight: bold; margin: 1px auto; display: block; width: fit-content; min-width: 50px;
+  }
+  .sc-blank { text-align: center; font-size: 11px; color: #bbb; }
+  .odd .sc-label, .odd .sc-wt { background: #F7F7F7; }
+
+  .q1 { background: #1A5C2A; color: #fff; }
+  .q2 { background: #70AD47; color: #fff; }
+  .q3 { background: #FFD966; color: #000; }
+  .q4 { background: #FF0000; color: #fff; }
+
+  .sc-footer-space { height: 4px; }
+
+  .dist-header {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 0.8fr;
+    padding: 8px 16px; background: #2B5797; color: #fff;
+    font-weight: bold; font-size: 11px; text-align: center;
+  }
+  .dist-header span:first-child { text-align: left; }
+  .dist-row {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 0.8fr;
+    padding: 8px 16px; align-items: center; border-top: 1px solid #eee;
+  }
+  .dist-row.odd { background: #F7F7F7; }
+  .dist-store { font-size: 11px; font-weight: bold; color: #333; }
+  .dist-metric { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .dist-pct { font-size: 9px; color: #888; }
+  .dist-avg { text-align: center; font-weight: bold; font-size: 12px; color: #333; }
+  .dist-rank-box {
+    display: inline-block; padding: 3px 7px; border-radius: 3px;
+    font-size: 11px; font-weight: bold; min-width: 18px; text-align: center;
+  }
+
+  .terr-section { margin-bottom: 4px; }
+  .terr-section-title {
+    font-size: 12px; font-weight: bold; color: #2B5797;
+    text-transform: uppercase; letter-spacing: .4px; padding: 8px 16px 6px;
+  }
+  .terr-panels { display: flex; flex-wrap: wrap; }
+  .terr-panel { flex: 1; min-width: 280px; border-right: 1px solid #eee; }
+  .terr-panel:last-child { border-right: none; }
+  .terr-panel-hdr { background: #1a1a1a; color: #2B5797; font-weight: bold; font-size: 11px; padding: 6px 16px; }
+  .terr-header {
+    display: grid; grid-template-columns: 1fr 140px;
+    background: #2B5797; color: #fff; font-size: 10px; font-weight: bold;
+    padding: 5px 16px;
+  }
+  .terr-header span:last-child { text-align: center; }
+  .terr-row {
+    display: grid; grid-template-columns: 1fr 140px;
+    padding: 5px 16px; align-items: center; border-top: 1px solid #eee;
+  }
+  .terr-row.odd { background: #F7F7F7; }
+  .terr-store { font-size: 10.5px; color: #333; }
+  .terr-cell { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .terr-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 3px;
+    font-size: 9.5px; font-weight: bold; white-space: nowrap;
+  }
+  .terr-rank { font-size: 10px; color: #555; }
+
+  .summary-bar { display: flex; align-items: center; background: #1a1a1a; padding: 8px 16px; gap: 12px; }
+  .summary-item { display: flex; align-items: center; gap: 10px; flex: 1; flex-wrap: wrap; }
+  .summary-label {
+    font-size: 10px; color: #aaa; font-weight: bold;
+    text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap;
+  }
+  .summary-badge { padding: 3px 10px; border-radius: 3px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+  .summary-rank { font-size: 11px; color: #fff; }
+
+  .sc2-meta { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; background: #f9f9f9; border-bottom: 1px solid #eee; font-size: 10px; }
+  .sc2-meta-cell { padding: 6px 10px; border-right: 1px solid #eee; }
+  .sc2-meta-cell:last-child { border-right: none; }
+  .sc2-meta-label { color: #999; margin-bottom: 2px; }
+  .sc2-meta-val { font-weight: bold; color: #333; }
+  .sc2-kpi-header {
+    display: grid; grid-template-columns: 2fr repeat(4,1fr);
+    background: #2B5797; color: #fff; font-weight: bold; font-size: 10px; padding: 5px 16px;
+  }
+  .sc2-kpi-header span:not(:first-child) { text-align: center; }
+  .sc2-row {
+    display: grid; grid-template-columns: 2fr repeat(4,1fr);
+    padding: 4px 16px; align-items: center; border-top: 1px solid #eee; font-size: 11px;
+  }
+  .sc2-row.odd2 { background: #F7F7F7; }
+  .sc2-store { color: #333; }
+  .sc2-cell { text-align: center; padding: 2px 4px; }
+  .sc2-badge {
+    display: inline-block; padding: 2px 6px; border-radius: 3px;
+    font-weight: bold; font-size: 10px; min-width: 36px; text-align: center;
+  }
+
+  .rep-section-title { background: #46196E; color: #fff; font-size: 11px; font-weight: bold; padding: 5px 16px; margin-top: 2px; }
+  .rep-header {
+    display: grid; grid-template-columns: 2fr repeat(3,1fr);
+    background: #6E32A0; color: #fff; font-weight: bold; font-size: 10px; padding: 4px 16px;
+  }
+  .rep-header span:not(:first-child) { text-align: center; }
+  .rep-row {
+    display: grid; grid-template-columns: 2fr repeat(3,1fr);
+    padding: 4px 16px; align-items: center; border-top: 1px solid #eee; font-size: 10px;
+  }
+  .rep-row.odd2 { background: #F7F7F7; }
+  .rep-name { color: #333; font-weight: bold; }
+  .rep-cell { text-align: center; }
+  .rep-badge { display: inline-block; padding: 2px 5px; border-radius: 3px; font-size: 10px; min-width: 60px; text-align: center; }
+  .rep-badge em { font-style: normal; opacity: 0.85; }
+  .rep-flag { background: #FF0000; color: #fff; font-weight: bold; }
+  .rep-ok { background: #e8e8e8; color: #555; }
+
+  .legend-wrap { max-width: 680px; margin-top: 14px; }
+  .legend-title { font-size: 11px; font-weight: bold; color: #555; margin-bottom: 4px; }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 12px; font-size: 11px; color: #555;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  #tab-district:checked ~ .cards #panel-district { display: block; }
+  #tab-district:checked ~ .tab-bar label[for="tab-district"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-district:checked ~ .store-dropdown #cur-district { display: inline; }
+  #tab-focus:checked ~ .cards #panel-focus { display: block; }
+  #tab-focus:checked ~ .tab-bar label[for="tab-focus"] { background:#FF0000; color:#fff; border-color:#FF0000; }
+  #tab-focus:checked ~ .store-dropdown #cur-focus { display: inline; }
+  #tab-focus-dealer:checked ~ .cards #panel-focus-dealer { display: block; }
+  #tab-focus-dealer:checked ~ .tab-bar label[for="tab-focus-dealer"] { background:#FF0000; color:#fff; border-color:#FF0000; }
+  #tab-focus-dealer:checked ~ .store-dropdown #cur-focus-dealer { display: inline; }
+  #tab-0:checked ~ .cards #panel-0 { display: block; }
+  #tab-0:checked ~ .tab-bar label[for="tab-0"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-0:checked ~ .store-dropdown #cur-0 { display: inline; }
+  #tab-1:checked ~ .cards #panel-1 { display: block; }
+  #tab-1:checked ~ .tab-bar label[for="tab-1"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-1:checked ~ .store-dropdown #cur-1 { display: inline; }
+  #tab-2:checked ~ .cards #panel-2 { display: block; }
+  #tab-2:checked ~ .tab-bar label[for="tab-2"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-2:checked ~ .store-dropdown #cur-2 { display: inline; }
+  #tab-3:checked ~ .cards #panel-3 { display: block; }
+  #tab-3:checked ~ .tab-bar label[for="tab-3"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-3:checked ~ .store-dropdown #cur-3 { display: inline; }
+  #tab-4:checked ~ .cards #panel-4 { display: block; }
+  #tab-4:checked ~ .tab-bar label[for="tab-4"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-4:checked ~ .store-dropdown #cur-4 { display: inline; }
+  #tab-5:checked ~ .cards #panel-5 { display: block; }
+  #tab-5:checked ~ .tab-bar label[for="tab-5"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-5:checked ~ .store-dropdown #cur-5 { display: inline; }
+  #tab-6:checked ~ .cards #panel-6 { display: block; }
+  #tab-6:checked ~ .tab-bar label[for="tab-6"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-6:checked ~ .store-dropdown #cur-6 { display: inline; }
+  #tab-7:checked ~ .cards #panel-7 { display: block; }
+  #tab-7:checked ~ .tab-bar label[for="tab-7"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-7:checked ~ .store-dropdown #cur-7 { display: inline; }
+  #tab-8:checked ~ .cards #panel-8 { display: block; }
+  #tab-8:checked ~ .tab-bar label[for="tab-8"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-8:checked ~ .store-dropdown #cur-8 { display: inline; }
+  #tab-9:checked ~ .cards #panel-9 { display: block; }
+  #tab-9:checked ~ .tab-bar label[for="tab-9"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-9:checked ~ .store-dropdown #cur-9 { display: inline; }
+  #tab-10:checked ~ .cards #panel-10 { display: block; }
+  #tab-10:checked ~ .tab-bar label[for="tab-10"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-10:checked ~ .store-dropdown #cur-10 { display: inline; }
+  #tab-11:checked ~ .cards #panel-11 { display: block; }
+  #tab-11:checked ~ .tab-bar label[for="tab-11"] { background:#2B5797; color:#fff; border-color:#2B5797; }
+  #tab-11:checked ~ .store-dropdown #cur-11 { display: inline; }
+
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    h1 { font-size: 15px; margin-bottom: 8px; }
+
+    .store-dropdown { max-width: 100%; }
+    .tab-bar { max-height: 260px; }
+
+    .sc-card, .legend-wrap { max-width: 100%; }
+    .sc-info { font-size: 9.5px; padding: 6px 10px; gap: 2px 10px; }
+    .sc-ranks { flex-direction: row; }
+    .sc-natrank { padding: 5px 3px; }
+    .sc-natrank span:first-child { font-size: 7px; }
+    .sc-natrank span:last-child { font-size: 12px; }
+    .sc-banner { font-size: 12px; padding: 8px 10px; }
+    .sc-section-title { padding: 6px 10px 3px; font-size: 10px; }
+
+    .terr-panels { flex-direction: column; }
+    .terr-panel { border-right: none; border-bottom: 1px solid #eee; }
+    .terr-panel:last-child { border-bottom: none; }
+    .terr-header { display: none; }
+    .terr-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 4px 8px; padding: 6px 10px;
+    }
+    .terr-store { flex: 1 1 100%; font-size: 9.5px; }
+    .terr-badge { font-size: 8.5px; }
+    .terr-rank { font-size: 9px; }
+
+    .sc-header { display: none; }
+    .sc-row {
+      display: flex; align-items: center; flex-wrap: nowrap;
+      gap: 0 6px; padding: 5px 10px;
+    }
+    .sc-label {
+      flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: bold; padding: 0;
+      overflow-wrap: break-word;
+    }
+    .sc-sub { font-size: 8px; margin-top: 0; }
+    .sc-wt {
+      flex: 0 0 28px; width: 28px; text-align: right; font-size: 9px; padding-right: 2px;
+    }
+    .sc-wt::before { content: ''; }
+    .sc-rank {
+      flex: 0 0 42px; width: 42px; padding: 2px 3px;
+      font-size: 9.5px; margin: 0; box-sizing: border-box;
+    }
+    .sc-result {
+      flex: 0 0 58px; width: 58px; padding: 2px 3px;
+      font-size: 9.5px; margin: 0; box-sizing: border-box;
+    }
+    .sc-rank::before, .sc-result::before { content: ''; }
+    .sc-blank { flex: 0 0 58px; width: 58px; font-size: 9.5px; text-align: center; }
+
+    .dist-header { display: none; }
+    .dist-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 4px 8px; padding: 8px 10px;
+    }
+    .dist-store { flex: 1 1 100%; font-size: 10.5px; }
+    .dist-metric { flex: 1 1 auto; }
+    .dist-pct { font-size: 8px; }
+    .dist-rank-box { font-size: 10px; padding: 2px 6px; }
+    .dist-avg { flex: 0 0 auto; font-size: 11px; margin-left: auto; }
+
+    .summary-bar { padding: 8px 10px; }
+    .summary-item { gap: 6px; }
+    .summary-label { font-size: 8.5px; }
+    .summary-badge { font-size: 10px; padding: 2px 7px; }
+    .summary-rank { font-size: 9.5px; }
+
+    .sc2-meta { grid-template-columns: 1fr 1fr; }
+    .sc2-meta-cell { padding: 5px 8px; font-size: 9px; }
+
+    .sc2-kpi-header {
+      grid-template-columns: 1.4fr repeat(4,1fr);
+      font-size: 8.5px; padding: 5px 8px;
+    }
+    .sc2-row {
+      grid-template-columns: 1.4fr repeat(4,1fr);
+      padding: 6px 8px; font-size: 10px;
+    }
+    .sc2-store { font-size: 10px; font-weight: bold; }
+    .sc2-cell { padding: 1px 2px; min-width: 0; }
+    .sc2-badge { font-size: 9.5px; padding: 2px 4px; min-width: 0; }
+
+    .rep-header {
+      grid-template-columns: 1.4fr repeat(3,1fr);
+      font-size: 8.5px; padding: 4px 8px;
+    }
+    .rep-row {
+      grid-template-columns: 1.4fr repeat(3,1fr);
+      padding: 5px 8px; font-size: 9.5px;
+    }
+    .rep-name { font-size: 10px; }
+    .rep-cell { min-width: 0; }
+    .rep-badge { font-size: 8.5px; min-width: 0; padding: 2px 3px; white-space: normal; line-height: 1.25; }
+  }
+</style>
+</head>
+<body>
+<h1>Store Scorecards</h1>
+
+<input type="radio" class="tab-radio" name="storeTab" id="tab-district" checked>
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-focus">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-focus-dealer">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-0">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-1">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-2">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-3">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-4">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-5">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-6">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-7">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-8">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-9">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-10">
+  <input type="radio" class="tab-radio" name="storeTab" id="tab-11">
+
+<details class="store-dropdown">
+  <summary class="drop-summary">
+    <span class="drop-summary-label">View:</span>
+    <span class="drop-current-wrap">
+      <span class="drop-current" id="cur-district">District Overview</span>
+    <span class="drop-current" id="cur-focus">Focus Areas (National)</span>
+    <span class="drop-current" id="cur-focus-dealer">Focus Areas (Dealer)</span>
+    <span class="drop-current" id="cur-0">90000010: NH Lake Ave</span>
+    <span class="drop-current" id="cur-1">90000009: MA Aspen Rd</span>
+    <span class="drop-current" id="cur-2">90000012: RI Harbor St</span>
+    <span class="drop-current" id="cur-3">90000005: MA Cedar St</span>
+    <span class="drop-current" id="cur-4">90000006: MA Birch Rd</span>
+    <span class="drop-current" id="cur-5">90000003: MA Oak St</span>
+    <span class="drop-current" id="cur-6">90000002: MA Maple Ave</span>
+    <span class="drop-current" id="cur-7">90000004: CT Pine St</span>
+    <span class="drop-current" id="cur-8">90000011: MA Park Ave</span>
+    <span class="drop-current" id="cur-9">90000007: MA Willow Ln</span>
+    <span class="drop-current" id="cur-10">90000008: MA Chestnut St</span>
+    <span class="drop-current" id="cur-11">90000001: NH Elm St</span>
+    </span>
+  </summary>
+  <div class="tab-bar">
+    <label class="tab-label" for="tab-district">District Overview</label>
+    <label class="tab-label" for="tab-focus" style="border-color:#FF0000;color:#c00;">Focus Areas (National)</label>
+    <label class="tab-label" for="tab-focus-dealer" style="border-color:#FF0000;color:#c00;">Focus Areas (Dealer)</label>
+    <label class="tab-label" for="tab-0" title="NH Lake Ave (90000010)">NH Lake Ave</label>
+    <label class="tab-label" for="tab-1" title="MA Aspen Rd (90000009)">MA Aspen Rd</label>
+    <label class="tab-label" for="tab-2" title="RI Harbor St (90000012)">RI Harbor St</label>
+    <label class="tab-label" for="tab-3" title="MA Cedar St (90000005)">MA Cedar St</label>
+    <label class="tab-label" for="tab-4" title="MA Birch Rd (90000006)">MA Birch Rd</label>
+    <label class="tab-label" for="tab-5" title="MA Oak St (90000003)">MA Oak St</label>
+    <label class="tab-label" for="tab-6" title="MA Maple Ave (90000002)">MA Maple Ave</label>
+    <label class="tab-label" for="tab-7" title="CT Pine St (90000004)">CT Pine St</label>
+    <label class="tab-label" for="tab-8" title="MA Park Ave (90000011)">MA Park Ave</label>
+    <label class="tab-label" for="tab-9" title="MA Willow Ln (90000007)">MA Willow Ln</label>
+    <label class="tab-label" for="tab-10" title="MA Chestnut St (90000008)">MA Chestnut St</label>
+    <label class="tab-label" for="tab-11" title="NH Elm St (90000001)">NH Elm St</label>
+  </div>
+</details>
+
+<div class="cards">
+  <div class="sc-card" id="panel-district">
+      <div class="sc-banner">District &mdash; GP, Accessory &amp; Gross Acts Ranking (of 12 stores)</div>
+      <div class="terr-section">
+      <div class="terr-section-title">Territory Summary &mdash; All Stores</div>
+      <div class="terr-panels">
+        <div class="terr-panel">
+          <div class="terr-panel-hdr">National Rank Ranking</div>
+          <div class="terr-header"><span>Store</span><span>National Rank</span></div>
+          <div class="terr-row odd">
+      <span class="terr-store">90000001: NH Elm St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,509</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000002: MA Maple Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FFD966;color:#000;">51–75%</span>
+        <span class="terr-rank">3,567</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000003: MA Oak St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FFD966;color:#000;">51–75%</span>
+        <span class="terr-rank">3,950</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000004: CT Pine St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,346</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000005: MA Cedar St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,387</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000006: MA Birch Rd</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,474</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000007: MA Willow Ln</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,704</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000008: MA Chestnut St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,794</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000009: MA Aspen Rd</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">5,441</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000010: NH Lake Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">5,500</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000011: MA Park Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">5,529</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000012: RI Harbor St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">5,548</span>
+      </span>
+    </div>
+        </div>
+        <div class="terr-panel">
+          <div class="terr-panel-hdr">Flagged Activations Ranking</div>
+          <div class="terr-header"><span>Store</span><span>Flagged Act Rank</span></div>
+          <div class="terr-row odd">
+      <span class="terr-store">90000002: MA Maple Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+        <span class="terr-rank">1</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000003: MA Oak St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+        <span class="terr-rank">667</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000010: NH Lake Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+        <span class="terr-rank">772</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000006: MA Birch Rd</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,090</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000012: RI Harbor St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,112</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000005: MA Cedar St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,172</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000001: NH Elm St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,320</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000004: CT Pine St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+        <span class="terr-rank">2,541</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000007: MA Willow Ln</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FFD966;color:#000;">51–75%</span>
+        <span class="terr-rank">2,887</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000011: MA Park Ave</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,707</span>
+      </span>
+    </div>
+    <div class="terr-row odd">
+      <span class="terr-store">90000008: MA Chestnut St</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">4,738</span>
+      </span>
+    </div>
+    <div class="terr-row ">
+      <span class="terr-store">90000009: MA Aspen Rd</span>
+      <span class="terr-cell">
+        <span class="terr-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+        <span class="terr-rank">5,476</span>
+      </span>
+    </div>
+        </div>
+      </div>
+    </div>
+      <div class="sc-section-title" style="padding-top:12px;">District GP / Accessory / Gross Acts Ranking</div>
+      <div class="dist-header">
+        <span>Store</span><span>GP</span><span>Accessory</span><span>Gross Acts</span><span>Avg Rank</span>
+      </div>
+      <div class="dist-row odd">
+      <span class="dist-store">NH Elm St</span>
+      <span class="dist-metric"><span class="dist-rank-box q1">153.54%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">226.20%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">96.85%</span></span>
+      <span class="dist-avg">1.00</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">CT Pine St</span>
+      <span class="dist-metric"><span class="dist-rank-box q1">114.63%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">106.19%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">90.83%</span></span>
+      <span class="dist-avg">2.33</span>
+    </div>
+    <div class="dist-row odd">
+      <span class="dist-store">NH Lake Ave</span>
+      <span class="dist-metric"><span class="dist-rank-box q1">101.48%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">109.49%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">66.40%</span></span>
+      <span class="dist-avg">3.67</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">MA Oak St</span>
+      <span class="dist-metric"><span class="dist-rank-box q1">96.31%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">95.38%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">68.22%</span></span>
+      <span class="dist-avg">5.00</span>
+    </div>
+    <div class="dist-row odd">
+      <span class="dist-store">MA Willow Ln</span>
+      <span class="dist-metric"><span class="dist-rank-box q1">97.25%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">69.10%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q3">89.43%</span></span>
+      <span class="dist-avg">5.33</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">MA Birch Rd</span>
+      <span class="dist-metric"><span class="dist-rank-box q3">83.83%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q3">86.75%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">70.56%</span></span>
+      <span class="dist-avg">5.67</span>
+    </div>
+    <div class="dist-row odd">
+      <span class="dist-store">MA Cedar St</span>
+      <span class="dist-metric"><span class="dist-rank-box q3">87.20%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q3">85.54%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">61.39%</span></span>
+      <span class="dist-avg">7.00</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">RI Harbor St</span>
+      <span class="dist-metric"><span class="dist-rank-box q4">72.65%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q1">99.91%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">54.86%</span></span>
+      <span class="dist-avg">7.33</span>
+    </div>
+    <div class="dist-row odd">
+      <span class="dist-store">MA Maple Ave</span>
+      <span class="dist-metric"><span class="dist-rank-box q3">76.53%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">69.87%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">65.06%</span></span>
+      <span class="dist-avg">7.67</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">MA Park Ave</span>
+      <span class="dist-metric"><span class="dist-rank-box q4">57.41%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">39.51%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">38.14%</span></span>
+      <span class="dist-avg">10.67</span>
+    </div>
+    <div class="dist-row odd">
+      <span class="dist-store">MA Aspen Rd</span>
+      <span class="dist-metric"><span class="dist-rank-box q4">55.34%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">26.89%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">49.60%</span></span>
+      <span class="dist-avg">11.00</span>
+    </div>
+    <div class="dist-row ">
+      <span class="dist-store">MA Chestnut St</span>
+      <span class="dist-metric"><span class="dist-rank-box q4">52.86%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">34.97%</span></span>
+      <span class="dist-metric"><span class="dist-rank-box q4">41.42%</span></span>
+      <span class="dist-avg">11.33</span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-focus">
+      <div class="sc-banner">Focus Areas (National) &mdash; Bottom 4 Locations (by National Rank)</div>
+      <div class="sc-info" style="border-bottom:none;">
+        <span><b>90000012: RI Harbor St</b></span>
+        <span><b>Address:</b> 130 Harbor St, Anytown, RI 02901</span>
+        <span><b>Manager:</b> Richard Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,548</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Dealer Rank</span><span>95 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Top 3 Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">[National] Prepaid Phone Acts % Tgt (DCS)</span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">5,223</span>
+      <span class="sc-result q4" data-label="Result">69.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">[National] Premium Plan Attach % Tgt (DCS)</span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,978</span>
+      <span class="sc-result q4" data-label="Result">41.7%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">[National] 95-Day Act Retention (DCS)</span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,438</span>
+      <span class="sc-result q4" data-label="Result">45.8%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000011: MA Park Ave</b></span>
+        <span><b>Address:</b> 120 Park Ave, Anytown, MA 02008</span>
+        <span><b>Manager:</b> Karen Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,529</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>203 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Top 3 Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">[National] Prepaid Phone Acts % Tgt (DCS)</span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">5,532</span>
+      <span class="sc-result q4" data-label="Result">38.1%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">[National] Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)</span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,489</span>
+      <span class="sc-result q4" data-label="Result">9.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">[National] Prepaid HSI Acts % Tgt (DCS)</span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,978</span>
+      <span class="sc-result q4" data-label="Result">0.0%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000010: NH Lake Ave</b></span>
+        <span><b>Address:</b> 110 Lake Ave, Anytown, NH 03002</span>
+        <span><b>Manager:</b> John Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,500</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Dealer Rank</span><span>24 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Top 3 Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">[National] Prepaid Phone Acts % Tgt (DCS)</span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,919</span>
+      <span class="sc-result q4" data-label="Result">43.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">[National] Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)</span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,342</span>
+      <span class="sc-result q4" data-label="Result">75.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">[National] Feature Revenue (ECS)</span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,457</span>
+      <span class="sc-result q4" data-label="Result">29.2%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000009: MA Aspen Rd</b></span>
+        <span><b>Address:</b> 900 Aspen Rd, Anytown, MA 02007</span>
+        <span><b>Manager:</b> David Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,441</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>167 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Top 3 Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">[National] Prepaid Phone Acts % Tgt (DCS)</span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,451</span>
+      <span class="sc-result q4" data-label="Result">5.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">[National] 95-Day Act Retention (DCS)</span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,463</span>
+      <span class="sc-result q4" data-label="Result">23.7%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">[National] Flagged Activations Rank</span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,476</span>
+      <span class="sc-result q4" data-label="Result">5.7%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-focus-dealer">
+      <div class="sc-banner">Focus Areas (Dealer) &mdash; Bottom 4 Locations (by Dealer Rank)</div>
+      <div class="sc-info" style="border-bottom:none;">
+        <span><b>90000008: MA Chestnut St</b></span>
+        <span><b>Address:</b> 800 Chestnut St, Anytown, MA 02006</span>
+        <span><b>Manager:</b> Susan Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,794</span>
+        </div>
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>Dealer Rank</span><span>212 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Dealer Regional Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">GP Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">412</span>
+      <span class="sc-result q4" data-label="Result">52.86%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">436</span>
+      <span class="sc-result q4" data-label="Result">34.97%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">11</span>
+      <span class="sc-result q4" data-label="Result">41.42%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000011: MA Park Ave</b></span>
+        <span><b>Address:</b> 120 Park Ave, Anytown, MA 02008</span>
+        <span><b>Manager:</b> Karen Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,529</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>203 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Dealer Regional Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">GP Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">386</span>
+      <span class="sc-result q4" data-label="Result">57.41%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">298</span>
+      <span class="sc-result q4" data-label="Result">39.51%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">12</span>
+      <span class="sc-result q4" data-label="Result">38.14%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000002: MA Maple Ave</b></span>
+        <span><b>Address:</b> 200 Maple Ave, Anytown, MA 02001</span>
+        <span><b>Manager:</b> Jane Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>National Rank</span><span>3,567</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>199 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Dealer Regional Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">308</span>
+      <span class="sc-result q4" data-label="Result">69.87%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">7</span>
+      <span class="sc-result q4" data-label="Result">65.06%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">478</span>
+      <span class="sc-result q3" data-label="Result">76.53%</span>
+    </div>
+      <div class="sc-footer-space"></div><div style="border-top:4px solid #2B5797;"></div><div class="sc-info" style="border-bottom:none;">
+        <span><b>90000009: MA Aspen Rd</b></span>
+        <span><b>Address:</b> 900 Aspen Rd, Anytown, MA 02007</span>
+        <span><b>Manager:</b> David Doe</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,441</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>167 / 270</span>
+        </div>
+      </div>
+      <div class="sc-section-title">Dealer Regional Focus Metrics</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">GP Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">266</span>
+      <span class="sc-result q4" data-label="Result">55.34%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">492</span>
+      <span class="sc-result q4" data-label="Result">26.89%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">10</span>
+      <span class="sc-result q4" data-label="Result">49.60%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-0">
+      <div class="sc-banner">90000010: NH Lake Ave</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 110 Lake Ave, Anytown, NH 03002</span>
+        <span><b>Manager:</b> John Doe</span>
+        <span><b>Dealer Code:</b> DLR0010</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,500</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Dealer Rank</span><span>24 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Flagged Act Rank</span><span>772</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 17</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">709</span>
+      <span class="sc-result q1" data-label="Result">70.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">772</span>
+      <span class="sc-result q1" data-label="Result">32.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 5 &middot; MTD Tgt: 8</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">1,923</span>
+      <span class="sc-result q2" data-label="Result">62.2%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 13 &middot; MTD Tgt: 20</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,333</span>
+      <span class="sc-result q3" data-label="Result">64.5%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 20 &middot; MTD Tgt: 62</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,775</span>
+      <span class="sc-result q4" data-label="Result">32.3%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 21 &middot; MTD Tgt: 48</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,919</span>
+      <span class="sc-result q4" data-label="Result">43.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 50 &middot; MTD Tgt: 7</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">4,964</span>
+      <span class="sc-result q4" data-label="Result">7.14</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 16</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,342</span>
+      <span class="sc-result q4" data-label="Result">75.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $2.27 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,457</span>
+      <span class="sc-result q4" data-label="Result">29.2%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">6</span>
+      <span class="sc-result q4" data-label="Result">66.40%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">28</span>
+      <span class="sc-result q1" data-label="Result">109.49%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $6,120</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">118</span>
+      <span class="sc-result q1" data-label="Result">101.48%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+          <span class="summary-rank">Rank 622 &nbsp;&middot;&nbsp; 88.9% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">622</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">88.9%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">556.4</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q2">1,667</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q2">2%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">42</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">43</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">43</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">John Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/10 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/10 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/10 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Nancy Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/26 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/27 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/27 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Joseph Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/6 <em>16.7%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-1">
+      <div class="sc-banner">90000009: MA Aspen Rd</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 900 Aspen Rd, Anytown, MA 02007</span>
+        <span><b>Manager:</b> David Doe</span>
+        <span><b>Dealer Code:</b> DLR0009</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,441</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>167 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>Flagged Act Rank</span><span>5,476</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $8.87 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">114.4%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">50.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 17 &middot; MTD Tgt: 22</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">2,133</span>
+      <span class="sc-result q2" data-label="Result">76.2%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 13 &middot; MTD Tgt: 17</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q2" data-label="Rank">2,643</span>
+      <span class="sc-result q2" data-label="Result">78.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 7</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,050</span>
+      <span class="sc-result q3" data-label="Result">43.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 29 &middot; MTD Tgt: 3</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,313</span>
+      <span class="sc-result q3" data-label="Result">9.67</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 54</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,451</span>
+      <span class="sc-result q4" data-label="Result">5.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 14 &middot; MTD Tgt: 59</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,463</span>
+      <span class="sc-result q4" data-label="Result">23.7%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,476</span>
+      <span class="sc-result q4" data-label="Result">5.7%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">10</span>
+      <span class="sc-result q4" data-label="Result">49.60%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $3,270</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">266</span>
+      <span class="sc-result q4" data-label="Result">55.34%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">492</span>
+      <span class="sc-result q4" data-label="Result">26.89%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+          <span class="summary-rank">Rank 5,446 &nbsp;&middot;&nbsp; 2.3% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">5,446</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">2.3%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">4,653.6</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q3">3,660</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q3">9%</span></span>
+      <span class="sc2-cell">2</span>
+      <span class="sc2-cell">23</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">4,744</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">4.3%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">23</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,557</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">52.2%</span></span>
+      <span class="sc2-cell">12</span>
+      <span class="sc2-cell">23</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Ryan Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/4 <em>25.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">David Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/18 <em>5.6%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/18 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">12/18 <em>66.7%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Megan Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/1 <em>100.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-2">
+      <div class="sc-banner">90000012: RI Harbor St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 130 Harbor St, Anytown, RI 02901</span>
+        <span><b>Manager:</b> Richard Doe</span>
+        <span><b>Dealer Code:</b> DLR0012</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,548</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Dealer Rank</span><span>95 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Flagged Act Rank</span><span>2,112</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 11 &middot; MTD Tgt: 17</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q2" data-label="Rank">1,850</span>
+      <span class="sc-result q2" data-label="Result">63.9%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,112</span>
+      <span class="sc-result q2" data-label="Result">9.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $5.16 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,798</span>
+      <span class="sc-result q3" data-label="Result">66.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 0 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,971</span>
+      <span class="sc-result q3" data-label="Result">0.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 5 &middot; MTD Tgt: 8</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,420</span>
+      <span class="sc-result q4" data-label="Result">62.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 38 &middot; MTD Tgt: 83</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,438</span>
+      <span class="sc-result q4" data-label="Result">45.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 40 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">4,964</span>
+      <span class="sc-result q4" data-label="Result">6.67</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 9 &middot; MTD Tgt: 22</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,978</span>
+      <span class="sc-result q4" data-label="Result">41.7%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 35 &middot; MTD Tgt: 50</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">5,223</span>
+      <span class="sc-result q4" data-label="Result">69.6%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">9</span>
+      <span class="sc-result q4" data-label="Result">54.86%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">58</span>
+      <span class="sc-result q1" data-label="Result">99.91%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $5,770</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">198</span>
+      <span class="sc-result q4" data-label="Result">72.65%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+          <span class="summary-rank">Rank 5,495 &nbsp;&middot;&nbsp; 1.4% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">5,495</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">1.4%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">4,783.4</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,092</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">18%</span></span>
+      <span class="sc2-cell">6</span>
+      <span class="sc2-cell">33</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">4,368</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">3.0%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">33</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">4,890</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">15.2%</span></span>
+      <span class="sc2-cell">5</span>
+      <span class="sc2-cell">33</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Unknown</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/1 <em>100.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/1 <em>100.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Olivia Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/3 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/3 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/3 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Frank Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/11 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/11 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">4/11 <em>36.4%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Richard Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">5/18 <em>27.8%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/18 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/18 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-3">
+      <div class="sc-banner">90000005: MA Cedar St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 500 Cedar St, Anytown, MA 02003</span>
+        <span><b>Manager:</b> Robert Doe</span>
+        <span><b>Dealer Code:</b> DLR0005</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,387</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>152 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Flagged Act Rank</span><span>2,172</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 13 &middot; MTD Tgt: 15</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">86.7%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 5 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">83.3%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 100 &middot; MTD Tgt: 10</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">10.00</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,172</span>
+      <span class="sc-result q2" data-label="Result">15.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 2</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,574</span>
+      <span class="sc-result q2" data-label="Result">145.3%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 14 &middot; MTD Tgt: 26</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,451</span>
+      <span class="sc-result q3" data-label="Result">53.5%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 8 &middot; MTD Tgt: 14</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,747</span>
+      <span class="sc-result q3" data-label="Result">55.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $3.07 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,999</span>
+      <span class="sc-result q4" data-label="Result">39.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 4 &middot; MTD Tgt: 10</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,093</span>
+      <span class="sc-result q4" data-label="Result">41.5%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">8</span>
+      <span class="sc-result q4" data-label="Result">61.39%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">80</span>
+      <span class="sc-result q3" data-label="Result">85.54%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $4,480</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">244</span>
+      <span class="sc-result q3" data-label="Result">87.20%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+          <span class="summary-rank">Rank 2,591 &nbsp;&middot;&nbsp; 53.5% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">2,591</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">53.5%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">1,854.1</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">27</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">27</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,561</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">55.6%</span></span>
+      <span class="sc2-cell">15</span>
+      <span class="sc2-cell">27</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Steven Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Michelle Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Robert Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/6 <em>16.7%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-4">
+      <div class="sc-banner">90000006: MA Birch Rd</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 600 Birch Rd, Anytown, MA 02004</span>
+        <span><b>Manager:</b> Linda Doe</span>
+        <span><b>Dealer Code:</b> DLR0006</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,474</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Dealer Rank</span><span>124 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Flagged Act Rank</span><span>2,090</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 66 &middot; MTD Tgt: 92</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">328</span>
+      <span class="sc-result q1" data-label="Result">71.7%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 28 &middot; MTD Tgt: 35</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">526</span>
+      <span class="sc-result q1" data-label="Result">80.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 47 &middot; MTD Tgt: 56</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">1,717</span>
+      <span class="sc-result q2" data-label="Result">83.7%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 8 &middot; MTD Tgt: 11</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">1,908</span>
+      <span class="sc-result q2" data-label="Result">72.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,090</span>
+      <span class="sc-result q2" data-label="Result">34.9%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 62 &middot; MTD Tgt: 108</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">2,358</span>
+      <span class="sc-result q2" data-label="Result">57.3%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $6.65 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,410</span>
+      <span class="sc-result q3" data-label="Result">85.8%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 38 &middot; MTD Tgt: 5</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,832</span>
+      <span class="sc-result q3" data-label="Result">7.60</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 27 &middot; MTD Tgt: 37</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,965</span>
+      <span class="sc-result q3" data-label="Result">72.6%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">4</span>
+      <span class="sc-result q4" data-label="Result">70.56%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $11,170</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">222</span>
+      <span class="sc-result q3" data-label="Result">83.83%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">252</span>
+      <span class="sc-result q3" data-label="Result">86.75%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+          <span class="summary-rank">Rank 971 &nbsp;&middot;&nbsp; 82.6% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">971</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">82.6%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">973.2</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q3">2,917</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q3">6%</span></span>
+      <span class="sc2-cell">3</span>
+      <span class="sc2-cell">49</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">52</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">52</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Linda Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/2 <em>50.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Daniel Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/13 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/14 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/14 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Ashley Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/10 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/11 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/11 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Mark Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Donna Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">2/14 <em>14.3%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/15 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/15 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Paul Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-5">
+      <div class="sc-banner">90000003: MA Oak St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 300 Oak St, Anytown, MA 02002</span>
+        <span><b>Manager:</b> James Doe</span>
+        <span><b>Dealer Code:</b> DLR0003</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>National Rank</span><span>3,950</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Dealer Rank</span><span>69 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Flagged Act Rank</span><span>667</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 52 &middot; MTD Tgt: 7</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">7.43</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">667</span>
+      <span class="sc-result q1" data-label="Result">81.9%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 7 &middot; MTD Tgt: 7</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">1,577</span>
+      <span class="sc-result q2" data-label="Result">101.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 47 &middot; MTD Tgt: 59</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">1,940</span>
+      <span class="sc-result q2" data-label="Result">79.4%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 10 &middot; MTD Tgt: 25</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,112</span>
+      <span class="sc-result q2" data-label="Result">40.0%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 36 &middot; MTD Tgt: 35</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">2,143</span>
+      <span class="sc-result q2" data-label="Result">104.2%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 46 &middot; MTD Tgt: 69</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">2,940</span>
+      <span class="sc-result q3" data-label="Result">66.7%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $6.60 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,394</span>
+      <span class="sc-result q3" data-label="Result">85.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 9 &middot; MTD Tgt: 21</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">4,676</span>
+      <span class="sc-result q4" data-label="Result">42.2%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">5</span>
+      <span class="sc-result q4" data-label="Result">68.22%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">106</span>
+      <span class="sc-result q1" data-label="Result">95.38%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $7,610</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">188</span>
+      <span class="sc-result q1" data-label="Result">96.31%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+          <span class="summary-rank">Rank 622 &nbsp;&middot;&nbsp; 88.9% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">622</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">88.9%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">556.4</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q2">1,667</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q2">2%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">42</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">43</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">43</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Lisa Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/7 <em>14.3%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/7 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/7 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">James Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Thomas Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Betty Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-6">
+      <div class="sc-banner">90000002: MA Maple Ave</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 200 Maple Ave, Anytown, MA 02001</span>
+        <span><b>Manager:</b> Jane Doe</span>
+        <span><b>Dealer Code:</b> DLR0002</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>National Rank</span><span>3,567</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>199 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Flagged Act Rank</span><span>1</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 20 &middot; MTD Tgt: 28</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">71.4%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">77.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 10 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">10.00</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 5 &middot; MTD Tgt: 3</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">427</span>
+      <span class="sc-result q1" data-label="Result">145.2%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 7 &middot; MTD Tgt: 11</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1,108</span>
+      <span class="sc-result q1" data-label="Result">63.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 23 &middot; MTD Tgt: 41</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,772</span>
+      <span class="sc-result q3" data-label="Result">56.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 21 &middot; MTD Tgt: 26</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">5,076</span>
+      <span class="sc-result q4" data-label="Result">81.1%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 11 &middot; MTD Tgt: 18</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,100</span>
+      <span class="sc-result q4" data-label="Result">61.4%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $3.22 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,510</span>
+      <span class="sc-result q4" data-label="Result">41.5%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">7</span>
+      <span class="sc-result q4" data-label="Result">65.06%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">308</span>
+      <span class="sc-result q4" data-label="Result">69.87%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $6,290</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">478</span>
+      <span class="sc-result q3" data-label="Result">76.53%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#1A5C2A;color:#fff;">TOP 25%</span>
+          <span class="summary-rank">Rank 880 &nbsp;&middot;&nbsp; 84.2% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">880</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">84.2%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">891.2</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">26</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">27</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q2">2,672</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q2">3.7%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">27</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Charles Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/1 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Jane Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/16 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/17 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/17 <em>5.9%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Sandra Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/9 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/9 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/9 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-7">
+      <div class="sc-banner">90000004: CT Pine St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 400 Pine St, Anytown, CT 06001</span>
+        <span><b>Manager:</b> Mary Doe</span>
+        <span><b>Dealer Code:</b> DLR0004</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,346</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Dealer Rank</span><span>40 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Flagged Act Rank</span><span>2,541</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 7 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">746</span>
+      <span class="sc-result q1" data-label="Result">112.9%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 45 &middot; MTD Tgt: 27</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q1" data-label="Rank">977</span>
+      <span class="sc-result q1" data-label="Result">164.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,541</span>
+      <span class="sc-result q2" data-label="Result">14.0%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $7.00 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,822</span>
+      <span class="sc-result q3" data-label="Result">90.3%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 29 &middot; MTD Tgt: 50</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,945</span>
+      <span class="sc-result q3" data-label="Result">58.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 17</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">4,187</span>
+      <span class="sc-result q4" data-label="Result">72.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 33 &middot; MTD Tgt: 61</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,406</span>
+      <span class="sc-result q4" data-label="Result">54.1%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 53 &middot; MTD Tgt: 7</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">4,805</span>
+      <span class="sc-result q4" data-label="Result">7.57</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 19</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,894</span>
+      <span class="sc-result q4" data-label="Result">63.2%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">2</span>
+      <span class="sc-result q1" data-label="Result">90.83%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">40</span>
+      <span class="sc-result q1" data-label="Result">106.19%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $12,500</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">60</span>
+      <span class="sc-result q1" data-label="Result">114.63%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FFD966;color:#000;">51–75%</span>
+          <span class="summary-rank">Rank 2,951 &nbsp;&middot;&nbsp; 47.0% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">2,951</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">47.0%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">2,183.6</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q2">1,687</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q2">3%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">40</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">41</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">4,863</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">14.6%</span></span>
+      <span class="sc2-cell">6</span>
+      <span class="sc2-cell">41</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Mary Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/24 <em>4.2%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/25 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">5/25 <em>20.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Kevin Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/16 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/16 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/16 <em>6.2%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-8">
+      <div class="sc-banner">90000011: MA Park Ave</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 120 Park Ave, Anytown, MA 02008</span>
+        <span><b>Manager:</b> Karen Doe</span>
+        <span><b>Dealer Code:</b> DLR0011</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>5,529</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Dealer Rank</span><span>203 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>Flagged Act Rank</span><span>4,707</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 4 &middot; MTD Tgt: 5</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">80.0%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 30 &middot; MTD Tgt: 3</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">10.00</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 11 &middot; MTD Tgt: 30</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">4,597</span>
+      <span class="sc-result q4" data-label="Result">37.3%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,707</span>
+      <span class="sc-result q4" data-label="Result">25.4%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 10 &middot; MTD Tgt: 36</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,873</span>
+      <span class="sc-result q4" data-label="Result">27.8%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 0 &middot; MTD Tgt: 3</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,978</span>
+      <span class="sc-result q4" data-label="Result">0.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $2.45 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,197</span>
+      <span class="sc-result q4" data-label="Result">31.7%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 11</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,489</span>
+      <span class="sc-result q4" data-label="Result">9.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 16 &middot; MTD Tgt: 42</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">5,532</span>
+      <span class="sc-result q4" data-label="Result">38.1%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">12</span>
+      <span class="sc-result q4" data-label="Result">38.14%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">298</span>
+      <span class="sc-result q4" data-label="Result">39.51%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $3,420</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">386</span>
+      <span class="sc-result q4" data-label="Result">57.41%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+          <span class="summary-rank">Rank 4,806 &nbsp;&middot;&nbsp; 13.7% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">4,806</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">13.7%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">3,623.8</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,320</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">22%</span></span>
+      <span class="sc2-cell">2</span>
+      <span class="sc2-cell">9</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">10</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,550</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">50.0%</span></span>
+      <span class="sc2-cell">5</span>
+      <span class="sc2-cell">10</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">George Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/6 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">4/6 <em>66.7%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Amy Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/2 <em>50.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Kelly Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/2 <em>50.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/2 <em>50.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-9">
+      <div class="sc-banner">90000007: MA Willow Ln</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 700 Willow Ln, Anytown, MA 02005</span>
+        <span><b>Manager:</b> Michael Doe</span>
+        <span><b>Dealer Code:</b> DLR0007</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,704</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Dealer Rank</span><span>80 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#FFD966;color:#000">
+          <span>Flagged Act Rank</span><span>2,887</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 36 &middot; MTD Tgt: 55</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">712</span>
+      <span class="sc-result q1" data-label="Result">65.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 46 &middot; MTD Tgt: 37</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q1" data-label="Rank">1,332</span>
+      <span class="sc-result q1" data-label="Result">125.3%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">2,887</span>
+      <span class="sc-result q3" data-label="Result">8.6%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 5</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,158</span>
+      <span class="sc-result q3" data-label="Result">62.2%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 10 &middot; MTD Tgt: 19</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,443</span>
+      <span class="sc-result q3" data-label="Result">51.9%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 52 &middot; MTD Tgt: 60</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q3" data-label="Rank">3,568</span>
+      <span class="sc-result q3" data-label="Result">86.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 20 &middot; MTD Tgt: 37</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,632</span>
+      <span class="sc-result q3" data-label="Result">54.1%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 43 &middot; MTD Tgt: 6</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,085</span>
+      <span class="sc-result q4" data-label="Result">7.17</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $3.85 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">5,254</span>
+      <span class="sc-result q4" data-label="Result">49.7%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q3" data-label="Rank">3</span>
+      <span class="sc-result q3" data-label="Result">89.43%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $12,220</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">130</span>
+      <span class="sc-result q1" data-label="Result">97.25%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">264</span>
+      <span class="sc-result q4" data-label="Result">69.10%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FFD966;color:#000;">51–75%</span>
+          <span class="summary-rank">Rank 3,597 &nbsp;&middot;&nbsp; 35.5% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">3,597</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">35.5%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">2,652.7</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q3">2,927</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q3">6%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">16</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,030</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5.9%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">17</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">17</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Laura Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/8 <em>12.5%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/8 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/8 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Brian Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+    </div><div class="rep-row ">
+      <span class="rep-name">Sarah Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/4 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/5 <em>20.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/5 <em>0.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-10">
+      <div class="sc-banner">90000008: MA Chestnut St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 800 Chestnut St, Anytown, MA 02006</span>
+        <span><b>Manager:</b> Susan Doe</span>
+        <span><b>Dealer Code:</b> DLR0008</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>National Rank</span><span>4,794</span>
+        </div>
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>Dealer Rank</span><span>212 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#FF0000;color:#fff">
+          <span>Flagged Act Rank</span><span>4,738</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 10500 &middot; MTD Tgt: 1191</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">8.86</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 2 &middot; MTD Tgt: 3</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1,376</span>
+      <span class="sc-result q1" data-label="Result">72.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 4</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">1,960</span>
+      <span class="sc-result q2" data-label="Result">75.0%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $8.46 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,370</span>
+      <span class="sc-result q2" data-label="Result">109.2%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 10</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">2,515</span>
+      <span class="sc-result q2" data-label="Result">119.1%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 25</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">3,500</span>
+      <span class="sc-result q3" data-label="Result">48.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 4 &middot; MTD Tgt: 12</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,793</span>
+      <span class="sc-result q3" data-label="Result">32.3%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,738</span>
+      <span class="sc-result q4" data-label="Result">19.0%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 11 &middot; MTD Tgt: 31</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q4" data-label="Rank">6,380</span>
+      <span class="sc-result q4" data-label="Result">35.5%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">11</span>
+      <span class="sc-result q4" data-label="Result">41.42%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $1,760</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">412</span>
+      <span class="sc-result q4" data-label="Result">52.86%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q4" data-label="Rank">436</span>
+      <span class="sc-result q4" data-label="Result">34.97%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#FF0000;color:#fff;">BOTTOM 25%</span>
+          <span class="summary-rank">Rank 4,849 &nbsp;&middot;&nbsp; 13.0% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">4,849</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">13.0%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">3,673.5</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,563</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">50%</span></span>
+      <span class="sc2-cell">2</span>
+      <span class="sc2-cell">4</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">6</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,456</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">33.3%</span></span>
+      <span class="sc2-cell">2</span>
+      <span class="sc2-cell">6</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Eric Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">2/2 <em>100.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/3 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/3 <em>33.3%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Edward Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/3 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">1/3 <em>33.3%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+  <div class="sc-card" id="panel-11">
+      <div class="sc-banner">90000001: NH Elm St</div>
+      <div class="sc-info">
+        <span><b>Address:</b> 100 Elm St, Anytown, NH 03001</span>
+        <span><b>Manager:</b> John Doe</span>
+        <span><b>Dealer Code:</b> DLR0001</span>
+      </div>
+      <div class="sc-ranks">
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>National Rank</span><span>2,509</span>
+        </div>
+        <div class="sc-natrank" style="background:#1A5C2A;color:#fff">
+          <span>Dealer Rank</span><span>23 / 270</span>
+        </div>
+        <div class="sc-natrank" style="background:#70AD47;color:#fff">
+          <span>Flagged Act Rank</span><span>2,320</span>
+        </div>
+      </div>
+      <div class="sc-section-title">National Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span>Weight</span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">95-Day Feature MRC Retention<span class="sc-sub">Actual: 15 &middot; MTD Tgt: 18</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q1" data-label="Rank">1,029</span>
+      <span class="sc-result q1" data-label="Result">83.3%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Premium Plan Attach % Tgt (DCS)<span class="sc-sub">Actual: 12 &middot; MTD Tgt: 21</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">1,482</span>
+      <span class="sc-result q2" data-label="Result">98.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">95-Day Act Retention (DCS)<span class="sc-sub">Actual: 25 &middot; MTD Tgt: 34</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">1,783</span>
+      <span class="sc-result q2" data-label="Result">73.5%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Flagged Activations Rank<span class="sc-sub">Actual: 1 &middot; MTD Tgt: 1</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q2" data-label="Rank">2,320</span>
+      <span class="sc-result q2" data-label="Result">51.8%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid Phone Acts % Tgt (DCS)<span class="sc-sub">Actual: 24 &middot; MTD Tgt: 25</span></span>
+      <span class="sc-wt">20%</span>
+      <span class="sc-rank q2" data-label="Rank">2,368</span>
+      <span class="sc-result q2" data-label="Result">96.8%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Prepaid HSI Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 4</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q3" data-label="Rank">2,822</span>
+      <span class="sc-result q3" data-label="Result">72.6%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">CSAT Survey Score<span class="sc-sub">Actual: 49 &middot; MTD Tgt: 5</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q3" data-label="Rank">3,313</span>
+      <span class="sc-result q3" data-label="Result">9.80</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Feature Revenue (ECS)<span class="sc-sub">Actual: $5.28 &middot; MTD Tgt: $7.75</span></span>
+      <span class="sc-wt">10%</span>
+      <span class="sc-rank q4" data-label="Rank">4,606</span>
+      <span class="sc-result q4" data-label="Result">68.1%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">Prepaid BTS (Excl. HSI) Acts % Tgt (DCS)<span class="sc-sub">Actual: 3 &middot; MTD Tgt: 8</span></span>
+      <span class="sc-wt">5%</span>
+      <span class="sc-rank q4" data-label="Rank">5,262</span>
+      <span class="sc-result q4" data-label="Result">36.3%</span>
+    </div>
+      <div class="sc-section-title">Dealer Regional Scorecard</div>
+      <div class="sc-header">
+        <span>KPI</span><span></span><span>Rank</span><span>Result</span>
+      </div>
+      <div class="sc-row odd">
+      <span class="sc-label">Gross Acts % to Goal</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">1</span>
+      <span class="sc-result q1" data-label="Result">96.85%</span>
+    </div>
+    <div class="sc-row ">
+      <span class="sc-label">Accessory Trending %</span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">6</span>
+      <span class="sc-result q1" data-label="Result">226.20%</span>
+    </div>
+    <div class="sc-row odd">
+      <span class="sc-label">GP Trending %<span class="sc-sub">Net GP: $6,170</span></span>
+      <span class="sc-wt"></span>
+      <span class="sc-rank q1" data-label="Rank">52</span>
+      <span class="sc-result q1" data-label="Result">153.54%</span>
+    </div>
+      <div class="sc-footer-space"></div>
+      <div class="sc-section-title">Flagged Activations Overall</div>
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Flagged Activations Overall</span>
+          <span class="summary-badge" style="background:#70AD47;color:#fff;">26–50%</span>
+          <span class="summary-rank">Rank 2,426 &nbsp;&middot;&nbsp; 56.5% Percentile</span>
+        </div>
+      </div>
+      <div class="sc2-meta">
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Nat Rank</div><div class="sc2-meta-val">2,426</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Percentile</div><div class="sc2-meta-val">56.5%</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Avg Rank</div><div class="sc2-meta-val">1,797.8</div></div>
+        <div class="sc2-meta-cell"><div class="sc2-meta-label">Weight</div><div class="sc2-meta-val">33% each</div></div>
+      </div>
+      <div class="sc2-kpi-header">
+        <span>KPI</span><span>Rank</span><span>Result</span><span>Actual</span><span>MTD Oppty</span>
+      </div>
+      <div class="sc2-row ">
+      <span class="sc2-store">Rate Plan Downgrade</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">7</span>
+    </div><div class="sc2-row odd2">
+      <span class="sc2-store">Device Movement</span>
+      <span class="sc2-cell"><span class="sc2-badge q4">5,392</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q4">11.1%</span></span>
+      <span class="sc2-cell">1</span>
+      <span class="sc2-cell">9</span>
+    </div><div class="sc2-row ">
+      <span class="sc2-store">High-Risk Activations</span>
+      <span class="sc2-cell"><span class="sc2-badge q1">1</span></span>
+      <span class="sc2-cell"><span class="sc2-badge q1">0.0%</span></span>
+      <span class="sc2-cell">0</span>
+      <span class="sc2-cell">9</span>
+    </div>
+      <div class="rep-section-title">Rep Breakdown</div>
+      <div class="rep-header">
+        <span>Rep</span><span>Rate Plan DG</span><span>Device Mvmt</span><span>High-Risk</span>
+      </div>
+      <div class="rep-row ">
+      <span class="rep-name">Joseph Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/2 <em>0.0%</em></span></span>
+    </div><div class="rep-row odd2">
+      <span class="rep-name">Emily Doe</span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/25 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-ok">0/25 <em>0.0%</em></span></span>
+      <span class="rep-cell"><span class="rep-badge rep-flag">15/25 <em>60.0%</em></span></span>
+    </div>
+      <div class="sc-footer-space"></div>
+    </div>
+</div>
+
+<div class="legend-wrap">
+  <div class="legend-title">National Rank &amp; KPI colors (scale of 5,572 stores)</div>
+  <div class="legend">
+    <span><span class="dot" style="background:#1A5C2A"></span>Top 25% (1&ndash;1,393)</span>
+    <span><span class="dot" style="background:#70AD47"></span>26&ndash;50% (1,394&ndash;2,786)</span>
+    <span><span class="dot" style="background:#FFD966"></span>51&ndash;75% (2,787&ndash;4,179)</span>
+    <span><span class="dot" style="background:#FF0000"></span>Bottom 25% (4,180+)</span>
+  </div>
+  <div class="legend-title">Dealer Rank colors (scale of 270 stores)</div>
+  <div class="legend">
+    <span><span class="dot" style="background:#1A5C2A"></span>Top 25% (1&ndash;68)</span>
+    <span><span class="dot" style="background:#70AD47"></span>26&ndash;50% (69&ndash;135)</span>
+    <span><span class="dot" style="background:#FFD966"></span>51&ndash;75% (136&ndash;203)</span>
+    <span><span class="dot" style="background:#FF0000"></span>Bottom 25% (204&ndash;270)</span>
+  </div>
+  <div class="legend-title">GP / Accessory / Gross Acts % to Goal colors</div>
+  <div class="legend">
+    <span><span class="dot" style="background:#1A5C2A"></span>90%+</span>
+    <span><span class="dot" style="background:#FFD966"></span>75&ndash;89%</span>
+    <span><span class="dot" style="background:#FF0000"></span>Below 75%</span>
+  </div>
+</div>
+</body>
+</html>
