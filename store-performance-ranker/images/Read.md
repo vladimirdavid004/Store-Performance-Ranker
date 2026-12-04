@@ -8,7 +8,8 @@ These screenshots walk through the main views of the Store Performance Ranker. A
 ---
 
 ### 1. District Overview Dashboard
-![District Overview Dashboard](01_district_overview_dashboard.png)
+![District Overview Dashboard]([01_district_overview_dashboard.png](https://github.com/vladimirdavid004/Store-Performance-Ranker/issues/1
+))
 
 This is the landing view of the interactive HTML dashboard and gives a one-page picture of the whole 12-store district.
 
